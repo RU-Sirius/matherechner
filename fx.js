@@ -316,6 +316,10 @@ export function schoolCalc(menuItems = []) {
     if (cm.base === 10 && /^[A-Za-zπ]/.test(t) && /[A-Za-z]/.test(text[cur - 1] ?? "")) t = " " + t;
     // Komma bzw. „)“ einer Vorlage nicht doppeln: steht es schon an der Schreibmarke, nur darüber springen
     if ((t === "," || t === ")") && text[cur] === t) { cur++; hIdx = null; return paint(); }
+    // In einem Feld einer Vorlage (Zähler, Nenner, √, Exponent …) würde ein offenes „(“ die schließende Klammer
+    // des Feldes „stehlen“ – dann umschließt die Klammer den ganzen Bruch. Deshalb dort gleich paarweise einfügen.
+    const open = (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
+    if (open > 0) { let d = 0; for (let i = cur; i < text.length; i++) { if (text[i] === "(") d++; else if (text[i] === ")" && --d < 0) { t += ")".repeat(open); break; } } }
     text = text.slice(0, cur) + t + text.slice(cur);
     // Schreibmarke ins erste leere Feld einer Vorlage, sonst ans Ende des Eingefügten
     const slot = t === "random()" ? -1 : t.search(/\(\)|\(,|,,|,\)/); // Ran# hat kein Eingabefeld
