@@ -81,7 +81,7 @@ export function calculator() {
     K("(", "("), K(")", ")"), K(",", ","), K("x", "x"), K("i", "i"),
     K("x!", "!"), K("nCr", "nCr("), K("|x|", "abs("), K("Ans", "Ans", "op"), K("AC", () => { input.value = ""; show(null); }, "op warnkey"),
     K("7", "7", "num"), K("8", "8", "num"), K("9", "9", "num"), K("÷", "÷", "op"), K("=", "=", "op"),
-    K("4", "4", "num"), K("5", "5", "num"), K("6", "6", "num"), K("×", "×", "op"), K("×10ˣ", "e", "op"),
+    K("4", "4", "num"), K("5", "5", "num"), K("6", "6", "num"), K("×", "×", "op"), K("×10ˣ", "ᴇ", "op"),
     K("1", "1", "num"), K("2", "2", "num"), K("3", "3", "num"), K("−", "−", "op"), K("+", "+", "op"),
     K("0", "0", "num"), K(".", ".", "num"), K("nPr", "nPr(", "op"), h("button", { class: "key exe", style: "grid-column: span 2", onclick: run }, "EXE"),
   ];

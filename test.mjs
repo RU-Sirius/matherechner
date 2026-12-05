@@ -191,3 +191,13 @@ console.log("Exakte Darstellung/Matrix-Genauigkeit ok.");
   assert.deepEqual(RX([2, 0, 0, 0, -1]), [null, null, null, null]); // ⁴√(1/2): keine exakte Form → dezimal
 }
 console.log("Exakte Nullstellen ok.");
+// Fehleingaben: ×10^x (ᴇ), Potenzketten, Winkel-Vielfache von 90°
+{
+  const E = (s, deg = true) => { const r = M.evaluate(s, { deg }); return r.exact ?? r.decimal; };
+  assert.equal(E("ᴇ3"), "1000"); assert.equal(E("2ᴇ3"), "2000"); assert.equal(E("5ᴇ-3"), "1/200"); assert.equal(E("1.5ᴇ3"), "1500");
+  assert.throws(() => E("2ᴇ")); assert.throws(() => E("ᴇ")); assert.throws(() => E("2ᴇᴇ"));
+  assert.equal(E("2^3^2"), "64"); assert.equal(E("2^(-1)^(-1)"), "2"); assert.equal(E("2^(-1)^2"), "1/4"); assert.equal(E("2^(3^2)"), "512");
+  assert.equal(E("cos(90)"), "0"); assert.equal(E("sin(180)"), "0"); assert.equal(E("sin(-90)"), "-1"); assert.equal(E("tan(180)"), "0");
+  assert.throws(() => E("tan(90)")); assert.throws(() => E("tan(-270)")); assert.throws(() => E("asin(2)")); assert.equal(E("asin(0.5)"), "30");
+}
+console.log("Fehleingaben ok.");

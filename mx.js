@@ -31,9 +31,15 @@ export function num(v, digits = 12) {
 
 // ---------- Ausdrücke auswerten ----------
 const DEG = Math.PI / 180;
+const quarter = (x) => (typeof x === "number" && Number.isFinite(x) && x % 90 === 0 ? (((x / 90) % 4) + 4) % 4 : null);
+const inUnit = (x) => typeof x !== "number" || (x >= -1 && x <= 1);
 const trigDeg = {
-  sin: (x) => math.sin(math.multiply(x, DEG)), cos: (x) => math.cos(math.multiply(x, DEG)), tan: (x) => math.tan(math.multiply(x, DEG)),
-  asin: (x) => math.divide(math.asin(x), DEG), acos: (x) => math.divide(math.acos(x), DEG), atan: (x) => math.divide(math.atan(x), DEG),
+  // Vielfache von 90° exakt: cos 90° = 0 statt 6·10⁻¹⁷, tan 90° = Math ERROR statt 1,6·10¹⁶
+  sin: (x) => (quarter(x) !== null ? [0, 1, 0, -1][quarter(x)] : math.sin(math.multiply(x, DEG))),
+  cos: (x) => (quarter(x) !== null ? [1, 0, -1, 0][quarter(x)] : math.cos(math.multiply(x, DEG))),
+  tan: (x) => { const q = quarter(x); if (q !== null) { if (q % 2) fail("Math ERROR"); return 0; } return math.tan(math.multiply(x, DEG)); },
+  // außerhalb von [−1; 1] gibt es keinen Winkel (komplexe „Grad“ wären Unsinn)
+  asin: (x) => (inUnit(x) ? math.divide(math.asin(x), DEG) : fail("Math ERROR")), acos: (x) => (inUnit(x) ? math.divide(math.acos(x), DEG) : fail("Math ERROR")), atan: (x) => math.divide(math.atan(x), DEG),
   atan2: (y, x) => math.atan2(y, x) / DEG, cot: (x) => math.cot(math.multiply(x, DEG)),
 };
 const engines = {};
@@ -88,8 +94,27 @@ export function normalize(src) {
   return String(src)
     .replace(/×|·/g, "*").replace(/÷|:/g, "/").replace(/−/g, "-").replace(/π/g, "pi").replace(/√\(/g, "sqrt(").replace(/√(\d+(\.\d+)?)/g, "sqrt($1)")
     .replace(/²/g, "^2").replace(/³/g, "^3").replace(/ℯ/g, "e").replace(/∞/g, "Infinity").replace(/\bAns\b/g, "Ans")
+    .replace(/(^|[^\d.])ᴇ/g, (_, p) => `${p}${/[\w)]/.test(p) ? "*" : ""}1ᴇ`) // ×10^x ohne Mantisse = 1×10^x
+    .replace(/ᴇ([-+]?\d+)/g, "e$1").replace(/ᴇ/g, "*10^()") // ohne Exponent: Syntax ERROR statt Eulerscher Zahl
     .replace(/\)(\s*)(?=[0-9.])/g, ")*$1"); // „10^(2)5“ = 10²·5 wie beim Schulrechner
 }
+// Potenzketten wie beim Schulrechner von links nach rechts: 2³² = (2³)², (2⁻¹)⁻¹ = 2 (math.js rechnet rechtsassoziativ).
+export function leftPow(node) {
+  if (node.isOperatorNode && node.fn === "pow") {
+    const items = []; let x = node;
+    while (x.isOperatorNode && x.fn === "pow") { items.push(x.args[0]); x = x.args[1]; }
+    items.push(x);
+    return items.map(leftPow).reduce((a, b) => new math.OperatorNode("^", "pow", [a, b]));
+  }
+  return node.map(leftPow);
+}
+const powChain = (expr) => {
+  if (!/\^[^]*\^/.test(expr)) return expr;
+  let node; try { node = math.parse(expr); } catch { return expr; }
+  let chain = false;
+  node.traverse((n) => { if (n.isOperatorNode && n.fn === "pow" && n.args[1].isOperatorNode && n.args[1].fn === "pow") chain = true; });
+  return chain ? leftPow(node).toString() : expr;
+};
 
 // Exakte Darstellung: Bruch, Wurzelform a·√b/c oder Vielfaches von π (wenn der Wert das genau trifft).
 const isSmallRational = (f, maxDen = 10000) => Number(f.d) <= maxDen && Math.abs(Number(f.n)) <= 1e12;
@@ -176,7 +201,7 @@ const POLAR_RE = new RegExp(`(${POLAR_ARG})\\s*∠\\s*(-?${POLAR_ARG})`, "g");
 export const polarize = (expr) => String(expr).replace(POLAR_RE, "(($1)*(cos($2)+i*sin($2)))");
 
 export function evaluate(src, { deg = false, scope = {} } = {}) {
-  const expr = polarize(autoClose(normalize(src).trim()));
+  const expr = powChain(polarize(autoClose(normalize(src).trim())));
   if (!expr) fail("empty");
   const dec = engine(deg, false).evaluate(expr, scope);
   let exact = null, mixed = null, fraction = null;

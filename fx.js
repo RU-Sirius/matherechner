@@ -113,7 +113,7 @@ export function previewNode(text, cursor) {
   t = t.replace(/([+\-*/^])(\s*)(?=$|[),])/g, `$1$2${BOX}`);
   const open = (t.match(/\(/g) || []).length - (t.match(/\)/g) || []).length;
   if (open > 0) t += ")".repeat(open);
-  return caretOutside(math.parse(t));
+  return caretOutside(M.leftPow(math.parse(t)));
 }
 // Implizite Multiplikation bindet in math.js stärker als „/“: „(a)/(b)‸“ würde zu a/(b·‸) und „‸(a)/(b)“ zu (‸·a)/b –
 // die Marke erschiene im Nenner bzw. Zähler, obwohl sie hinter bzw. vor dem Bruch steht. Hier zurechtrücken.
@@ -138,16 +138,28 @@ function caretOutside(node) {
   }
   return n;
 }
+// ×10^x (intern „ᴇ“) im Display als ×10 mit Exponentfeld zeigen; die Schreibmarke wandert mit.
+function expandE(text, cursor) {
+  let out = "", cur = cursor, last = 0;
+  for (const m of text.matchAll(/ᴇ([-−+]?\d*)/g)) {
+    out += text.slice(last, m.index);
+    if (cursor !== null && cursor > m.index && cursor <= m.index + m[0].length) cur = out.length + 5 + (cursor - m.index - 1);
+    else if (cursor !== null && cursor > m.index + m[0].length) cur += 5;
+    out += `×10^(${m[1]})`; last = m.index + m[0].length;
+  }
+  return { text: out + text.slice(last), cursor: cur };
+}
 export function natural(text, cursor = null) {
   occ = {};
   if (text.includes("∠")) { // Polarform im Display unverändert zeigen
     const t = cursor === null ? text : text.slice(0, cursor) + "\u0000" + text.slice(cursor);
     return span("nm", ...t.split("\u0000").flatMap((part, i) => (i ? [span("caret", ""), part] : [part])));
   }
+  if (text.includes("ᴇ")) ({ text, cursor } = expandE(text, cursor));
   try {
     const t = M.normalize(text);
     literals = collectLiterals(t);
-    return render(cursor === null ? math.parse(t) : previewNode(text, cursor));
+    return render(cursor === null ? M.leftPow(math.parse(t)) : previewNode(text, cursor));
   } catch {
     if (cursor === null) return span("nc", text);
     return span("nm", text.slice(0, cursor), span("caret", ""), text.slice(cursor));
@@ -332,6 +344,7 @@ export function schoolCalc(menuItems = []) {
       for (let i = cur - 1; i < text.length; i++) { if (text[i] === "(") d++; else if (text[i] === ")") { if (--d === 0) { close = i; break; } } else if (text[i] === "," && d === 1 && comma < 0) comma = i; }
       if (close >= 0) {
         let keep = text.slice(cur, comma >= 0 ? comma : close), rest = text.slice(close + 1);
+        if (text.slice(s, cur) === "logab(" && comma >= 0 && text.slice(comma + 1, close)) keep = text.slice(comma + 1, close); // log_b(x): x bleibt
         if (s === cur - 1 && rest.startsWith("/(")) { // Bruch: Zähler und Nenner als a/b behalten
           let d2 = 0, c2 = -1; for (let i = close + 2; i < rest.length + close + 1; i++) { const ch = text[i]; if (ch === "(") d2++; else if (ch === ")" && --d2 === 0) { c2 = i; break; } }
           if (c2 >= 0) { const den = text.slice(close + 3, c2); keep = den ? `${keep}/${den}` : keep; rest = text.slice(c2 + 1); }
@@ -348,6 +361,8 @@ export function schoolCalc(menuItems = []) {
     text = M.autoClose(text); // auch in der Anzeige ergänzen
     try {
       const r = cm.base !== 10 ? baseEval(text) : M.evaluate(text, { deg: cfg.deg, scope: vars }); // Zuweisungen (A = 5) landen direkt in vars
+      // Überlauf (10^400, 171!) und 1÷0 wie beim Schulrechner als Math ERROR, außer ∞ wurde selbst eingegeben
+      if (typeof r.value === "number" && !Number.isFinite(r.value) && !/∞|Infinity/.test(text)) throw new Error("Math ERROR");
       res = r; showExact = cfg.exact; engOn = false; engShift = 0; showDms = false; showMixed = false;
       const arr = r.value?.toArray ? r.value.toArray() : Array.isArray(r.value) ? r.value : null;
       if (arr && arr.length === 2 && /^\s*(Pol|Rec)\(/.test(text)) { vars.X = Number(arr[0]); vars.Y = Number(arr[1]); vars.Ans = vars.X; save(); }
@@ -552,7 +567,7 @@ export function schoolCalc(menuItems = []) {
     ["4", I("4")], ["5", I("5")], ["6", I("6")], ["×", I("×"), "k-op", "nPr", I("nPr(,)"), ["GCD", I("GCD(,)")]], ["÷", I("÷"), "k-op", "nCr", I("nCr(,)"), ["LCM", I("LCM(,)")]],
     ["1", I("1")], ["2", I("2")], ["3", I("3")], ["+", I("+"), "k-op", "Pol", I("Pol(,)"), ["Int", I("Int(")]], ["−", I("−"), "k-op", "Rec", I("Rec(,)"), ["Intg", I("Intg(")]],
     ["0", I("0"), "", "Rnd", () => insert(cfg.fmt === "fix" ? `RndFix(,${cfg.digits})` : "Rnd("), null], [".", I("."), "", "Ran#", I("random()"), ["RanInt", I("RanInt(,)")]],
-    ["×10^x", I("e"), "k-op", "π", I("π"), ["e", I("e")]], ["Ans", I("Ans"), "k-op", "%", I("/100")], ["=", exe, "k-exe", "≈", approx],
+    ["×10^x", I("ᴇ"), "k-op", "π", I("π"), ["e", I("e")]], ["Ans", I("Ans"), "k-op", "%", I("/100")], ["=", exe, "k-exe", "≈", approx],
   ];
   const press = (fn, sfn) => (e) => { e.preventDefault(); if (shift && sfn) { shift = false; sfn(); } else { const wasShift = shift; shift = false; fn(); if (wasShift) paint(); } };
   const alphaLabel = (av) => (av ? span("lbl-a", Array.isArray(av) ? av[0] : av) : null);
