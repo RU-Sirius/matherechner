@@ -200,4 +200,8 @@ console.log("Exakte Nullstellen ok.");
   assert.equal(E("cos(90)"), "0"); assert.equal(E("sin(180)"), "0"); assert.equal(E("sin(-90)"), "-1"); assert.equal(E("tan(180)"), "0");
   assert.throws(() => E("tan(90)")); assert.throws(() => E("tan(-270)")); assert.throws(() => E("asin(2)")); assert.equal(E("asin(0.5)"), "30");
 }
+{
+  const E = (s) => M.evaluate(s).exact;
+  assert.equal(E("1/(pi*0.1^2)"), "100/π"); assert.equal(E("1/pi"), "1/π"); assert.equal(E("3/(2pi)"), "3/(2π)"); assert.equal(E("-2/pi"), "−2/π"); assert.equal(E("pi/4"), "π/4");
+}
 console.log("Fehleingaben ok.");

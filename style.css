@@ -111,9 +111,10 @@ button.action { width: 100%; border: 0; background: none; font: inherit; color: 
 .lcd-err { font: 600 18px -apple-system, sans-serif; }
 /* Formelsatz (natürliche Darstellung) */
 .nm, .np, .npw, .nr, .nint, .nf { display: inline-flex; align-items: center; }
-.nf { flex-direction: column; vertical-align: middle; margin: 0 2px; font-size: .9em; }
-.nf .nn { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; display: inline-flex; align-items: center; }
-.nf .nd { padding: 1px 3px 0; display: inline-flex; align-items: center; }
+/* Zähler und Nenner auf volle Bruchbreite strecken, damit der Bruchstrich unter dem breiteren Teil durchgeht */
+.nf { flex-direction: column; align-items: stretch; vertical-align: middle; margin: 0 2px; font-size: .9em; }
+.nf .nn { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; display: flex; align-items: center; justify-content: center; }
+.nf .nd { padding: 1px 3px 0; display: flex; align-items: center; justify-content: center; }
 .ns { font-size: .68em; align-self: flex-start; margin-top: -.25em; display: inline-flex; align-items: center; }
 .nsb { font-size: .68em; align-self: flex-end; margin-bottom: -.2em; display: inline-flex; align-items: center; }
 .nr .nrs { font-size: 1.1em; }

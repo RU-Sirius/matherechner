@@ -154,6 +154,9 @@ export function exactForm(x, tol = RESIDUE) {
   }
   const k = rationalApprox(ax / Math.PI, 1000, tol);
   if (k) { const n = Number(k.n), d = Number(k.d); return `${sign}${n === 1 ? "" : n}π${d === 1 ? "" : "/" + d}`; }
+  // π im Nenner: 1/(π·0,1²) = 100/π, 3/(2π)
+  const q2 = rationalApprox(ax * Math.PI, 1000, tol);
+  if (q2 && Number(q2.n) <= 1e6) { const n = Number(q2.n), d = Number(q2.d); return `${sign}${n}/${d === 1 ? "π" : `(${d}π)`}`; }
   return null;
 }
 // Exakte Darstellung eines bereits berechneten Gleitkommawerts: Bruch (nur bei Rundungsrest), Wurzel- oder π-Form.
