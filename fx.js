@@ -298,6 +298,15 @@ export function schoolCalc(menuItems = []) {
       const st = operandStart(text, cur);
       if (st !== null) { const name = t.slice(0, t.indexOf("(")); text = `${text.slice(0, st)}${name}(${text.slice(st, cur)},)${text.slice(cur)}`; cur = st + name.length + 1 + (cur - st) + 1; hIdx = null; return paint(); }
     }
+    // Bruch-Vorlage direkt nach einer Zahl (oder Klammer, Variable, Ans): diese wird zum Zähler, Marke in den Nenner – wie beim Schulrechner
+    if (t === "()/()") {
+      if (done) { text = "Ans"; cur = 3; done = false; res = null; engOn = false; showDms = false; }
+      const st = operandStart(text, cur);
+      if (st !== null) {
+        let num = text.slice(st, cur); if (num.startsWith("(") && num.endsWith(")")) num = num.slice(1, -1);
+        text = `${text.slice(0, st)}(${num})/()${text.slice(cur)}`; cur = st + num.length + 4; hIdx = null; return paint();
+      }
+    }
     if (done) { // nach einem Ergebnis: Operator setzt mit Ans fort, sonst neue Eingabe
       // Rechenzeichen setzen mit Ans fort; das Vorzeichen (−) und alles andere beginnt neu
       if (/^[+−×÷*/^!]/.test(t)) { text = "Ans"; cur = 3; } else { text = ""; cur = 0; }
