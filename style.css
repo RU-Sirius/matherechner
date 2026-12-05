@@ -116,6 +116,9 @@ button.action { width: 100%; border: 0; background: none; font: inherit; color: 
 .nf .nn { border-bottom: 1.5px solid currentColor; padding: 0 3px 1px; display: flex; align-items: center; justify-content: center; }
 .nf .nd { padding: 1px 3px 0; display: flex; align-items: center; justify-content: center; }
 .ns { font-size: .68em; align-self: flex-start; margin-top: -.25em; display: inline-flex; align-items: center; }
+/* Bruch im Exponenten (x^(−5/2)): etwas größer und deutlich angehoben, damit er als Hochzahl lesbar ist */
+.ns .nf { font-size: 1em; margin: 0 1px; }
+.npw > .ns:has(.nf) { font-size: .75em; position: relative; top: -1.15em; }
 .nsb { font-size: .68em; align-self: flex-end; margin-bottom: -.2em; display: inline-flex; align-items: center; }
 .nr .nrs { font-size: 1.1em; }
 .nr .nrb { border-top: 1.5px solid currentColor; padding: 1px 2px 0; display: inline-flex; align-items: center; }

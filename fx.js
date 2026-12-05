@@ -55,7 +55,12 @@ function render(node) {
     const [a, b] = n.args;
     const wrap = (child) => (child.isOperatorNode && PREC[child.fn] < PREC[n.fn] && !child.isParenthesisNode ? paren(render(child)) : render(child));
     switch (n.fn) {
-      case "divide": return frac(render(strip(a)), render(strip(b)));
+      case "divide": {
+        // −5 ▢/▢ 2 ergibt intern -(5)/(2): Minus vor den Bruch ziehen statt „−(5)“ in den Zähler zu schreiben
+        const na = strip(a);
+        if (na.isOperatorNode && na.fn === "unaryMinus") return span("nm", "−", frac(render(strip(na.args[0])), render(strip(b))));
+        return frac(render(na), render(strip(b)));
+      }
       case "pow": return span("npw", a.isOperatorNode || (a.isFunctionNode && a.fn.name !== "sqrt") ? paren(render(strip(a))) : render(a), sup(render(strip(b))));
       case "multiply": return span("nm", wrap(a), n.implicit ? null : span("nop", "×"), wrap(b));
       case "add": return span("nm", render(a), span("nop", "+"), render(b));
