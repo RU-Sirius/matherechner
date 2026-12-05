@@ -257,10 +257,19 @@ export function schoolCalc(menuItems = []) {
     cur = pos ?? text.length; hIdx = null; paint();
   });
 
+  // Lange Eingaben: Display scrollt mit der Schreibmarke mit (nach = wieder an den Anfang, wie beim Schulrechner)
+  function followCaret() {
+    const c = inLine.querySelector(".caret");
+    if (!c) { inLine.scrollLeft = 0; return; }
+    const ir = inLine.getBoundingClientRect(), cr = c.getBoundingClientRect(), pad = 24;
+    if (cr.right > ir.right - pad) inLine.scrollLeft += cr.right - ir.right + pad;
+    else if (cr.left < ir.left + pad) inLine.scrollLeft = Math.max(0, inLine.scrollLeft - (ir.left + pad - cr.left));
+  }
   function paint() {
     status.replaceChildren(...[shift && "S", alpha && "A", sto && "STO", rcl && "RCL", vars.M ? "M" : "", cm.cmplx && "CMPLX", cm.base !== 10 && BASE_NAME[cm.base], cfg.deg ? "D" : "R",
       cfg.fmt === "fix" ? `FIX${cfg.digits}` : cfg.fmt === "sci" ? `SCI${cfg.digits}` : "", cfg.exact ? "Math" : "Linear"].filter(Boolean).map((t) => span("st", t)));
     inLine.replaceChildren(text || !done ? natural(text, done ? null : cur) : span("nc", ""));
+    followCaret();
     if (!res) { outLine.replaceChildren(); return; }
     if (res.error) { outLine.replaceChildren(span("lcd-err", res.error)); return; }
     let node;
