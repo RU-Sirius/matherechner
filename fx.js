@@ -4,6 +4,7 @@ import * as M from "./mx.js";
 import { h } from "./ui.js";
 import { svgIcon } from "./icons.js";
 import { createLcdApp, menuLabel, menuIndex } from "./lcdmodes.js";
+import { dec } from "./i18n.js";
 
 const math = M.math;
 const CUR = "__c__", BOX = "__p__";
@@ -422,7 +423,7 @@ export function schoolCalc(menuItems = []) {
   // ---------- CONST: Konstanten im Display wählen (▲▼ oder zweistellige Nummer, = einfügen, AC zurück) ----------
   let constSel = 0, constPrev = "comp", constCode = "";
   const supTxt = (s) => String(s).replace(/[-0-9]/g, (c) => "⁻⁰¹²³⁴⁵⁶⁷⁸⁹"["-0123456789".indexOf(c)]);
-  const sci = (v) => { const a = Math.abs(v); if (a >= 1e-3 && a < 1e6) return M.num(v, 10).replace(".", ","); const [m, e] = v.toExponential(9).split("e"); return `${String(+m).replace(".", ",")}×10${supTxt(Number(e))}`; };
+  const sci = (v) => { const a = Math.abs(v); if (a >= 1e-3 && a < 1e6) return dec(M.num(v, 10)); const [m, e] = v.toExponential(9).split("e"); return `${dec(String(+m))}×10${supTxt(Number(e))}`; };
   // „m^3 / (kg s^2)“ → „m³/(kg·s²)“
   const unitTxt = (u) => u.replace(/\^(?:\((-?\d+)\)|(-?\d+))/g, (_, a, b) => supTxt(a ?? b)).replace(/ \/ /g, "/").replace(/ /g, "·");
   function showConst() {

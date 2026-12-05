@@ -2,6 +2,8 @@
 // Verschieben/Zoomen (Maus, Finger), Nullstellen/Extrema/Schnittpunkte, Fläche, Spur.
 import * as M from "./mx.js";
 import { h, section, resultRow, msgRow, inputRow } from "./ui.js";
+import { isEn } from "./i18n.js";
+const DEC = isEn ? "." : ",";
 
 const COLORS = ["#0a84ff", "#ff3b30", "#34c759", "#af52de"];
 const KEY = "mx:graph";
@@ -102,8 +104,8 @@ export function graphView() {
       ctx.beginPath(); ctx.moveTo(0, ay); ctx.lineTo(w, ay); ctx.moveTo(ax, 0); ctx.lineTo(ax, hh); ctx.stroke();
       ctx.fillStyle = sub;
       const lblY = Math.min(Math.max(ay + 13, 12), hh - 4), lblX = Math.min(Math.max(ax - 4, 24), w - 4);
-      for (let gx = Math.ceil(x0 / step) * step; gx <= x1; gx += step) { if (Math.abs(gx) < step / 2) continue; const [px] = toPx(gx, 0); ctx.textAlign = "center"; ctx.fillText(r4(gx).replace(".", ","), px, lblY); }
-      for (let gy = Math.ceil(y0 / step) * step; gy <= y1; gy += step) { if (Math.abs(gy) < step / 2) continue; const [, py] = toPx(0, gy); ctx.textAlign = "right"; ctx.fillText(r4(gy).replace(".", ","), lblX, py + 4); }
+      for (let gx = Math.ceil(x0 / step) * step; gx <= x1; gx += step) { if (Math.abs(gx) < step / 2) continue; const [px] = toPx(gx, 0); ctx.textAlign = "center"; ctx.fillText(r4(gx).replace(".", DEC), px, lblY); }
+      for (let gy = Math.ceil(y0 / step) * step; gy <= y1; gy += step) { if (Math.abs(gy) < step / 2) continue; const [, py] = toPx(0, gy); ctx.textAlign = "right"; ctx.fillText(r4(gy).replace(".", DEC), lblX, py + 4); }
       // Fläche
       const g0 = compiled[0];
       const A = M.parse(st.area.a), B = M.parse(st.area.b);
@@ -161,8 +163,8 @@ export function graphView() {
   }
   function updateInfo() {
     if (trace === null) { info.textContent = "Ziehen: verschieben · Zwei Finger oder Mausrad: zoomen · Tippen: Werte anzeigen"; return; }
-    info.replaceChildren(h("b", {}, `x = ${r4(trace).replace(".", ",")}`), ...compiled.filter(Boolean).map((c) => {
-      const y = c.f(trace); return h("span", { style: `color:${c.color}` }, `  ${c.name} = ${Number.isFinite(y) ? r4(y).replace(".", ",") : "–"}`); }));
+    info.replaceChildren(h("b", {}, `x = ${r4(trace).replace(".", DEC)}`), ...compiled.filter(Boolean).map((c) => {
+      const y = c.f(trace); return h("span", { style: `color:${c.color}` }, `  ${c.name} = ${Number.isFinite(y) ? r4(y).replace(".", DEC) : "–"}`); }));
   }
 
   // ---------- Besondere Punkte (verzögert berechnet) ----------
@@ -184,10 +186,10 @@ export function graphView() {
   }
   function extremumKind(c, x) { const h2 = 1e-4 * Math.max(1, Math.abs(x)); const l = c.d(x - h2), r = c.d(x + h2); return l > 0 && r < 0 ? "Hochpunkt" : l < 0 && r > 0 ? "Tiefpunkt" : "Sattelpunkt"; }
   function renderList() {
-    const rows = special.slice(0, 40).map((p) => resultRow(p.label, `(${r4(p.x).replace(".", ",")} | ${r4(p.y).replace(".", ",")})`));
+    const rows = special.slice(0, 40).map((p) => resultRow(p.label, `(${r4(p.x).replace(".", DEC)} | ${r4(p.y).replace(".", DEC)})`));
     const g0 = compiled[0], A = M.parse(st.area.a), B = M.parse(st.area.b);
     if (st.area.on && g0 && A !== null && B !== null && B > A) {
-      try { rows.unshift(resultRow(`∫ f1 dx von ${r4(A)} bis ${r4(B)}`, r4(M.integrate(g0.f, A, B)).replace(".", ","))); } catch { rows.unshift(msgRow("Integral nicht berechenbar (Polstelle im Intervall?)", "warn")); }
+      try { rows.unshift(resultRow(`∫ f1 dx von ${r4(A)} bis ${r4(B)}`, r4(M.integrate(g0.f, A, B)).replace(".", DEC))); } catch { rows.unshift(msgRow("Integral nicht berechenbar (Polstelle im Intervall?)", "warn")); }
     }
     listBox.replaceChildren(...section("Besondere Punkte im sichtbaren Bereich", rows.length ? rows : [msgRow("Keine gefunden.")],
       special.length > 40 ? "Nur die ersten 40 Punkte werden angezeigt." : "Numerisch ermittelt – auf 4 Nachkommastellen gerundet."));

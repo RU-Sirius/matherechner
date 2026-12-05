@@ -1,4 +1,5 @@
 // Minimaler PDF-Erzeuger (PDF 1.4, A4, Standardschrift Helvetica, WinAnsi-Kodierung).
+import { tr, isEn } from "./i18n.js";
 // Keine externen Bibliotheken – funktioniert offline. Zeichen außerhalb von Windows-1252
 // (z. B. Ω, φ, ≤) werden durch lesbare Ersatztexte ersetzt.
 
@@ -7,8 +8,8 @@ const REPLACE = {
   "η": "eta", "κ": "kappa", "α": "alpha", "β": "beta", "Δ": "Delta ", "−": "-", "→": "->", "←": "<-", "↔": "<->", "★": "*", "☆": "*",
   "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ᵢ": "i", "ⱼ": "j",
   " ": " ", " ": " ", "⫴": "||", "⌀": "D",
-  "μ": "\u00b5", "σ": "sigma", "λ": "lambda", "ω": "omega", "ρ": "rho", "ν": "ny", "δ": "delta", "γ": "gamma", "ε": "eps", "Σ": "Summe ",
-  "≈": "~", "≠": "!=", "∞": "unendlich",
+  "μ": "\u00b5", "σ": "sigma", "λ": "lambda", "ω": "omega", "ρ": "rho", "ν": "ny", "δ": "delta", "γ": "gamma", "ε": "eps", "Σ": isEn ? "Sum " : "Summe ",
+  "≈": "~", "≠": "!=", "∞": isEn ? "infinity" : "unendlich",
 };
 // Windows-1252: Sonderbelegung 0x80–0x9F.
 const CP1252 = { "€": 0x80, "‚": 0x82, "„": 0x84, "…": 0x85, "‘": 0x91, "’": 0x92, "“": 0x93, "”": 0x94, "•": 0x95, "–": 0x96, "—": 0x97, "™": 0x99 };
@@ -157,7 +158,10 @@ export function buildPdf(doc) {
 }
 
 // PDF über das Teilen-Menü (iPhone/iPad/Android) ausgeben, sonst herunterladen.
+// Texte im PDF in der eingestellten Sprache (auch früher auf Deutsch gespeicherte Projekte)
+const trDeep = (v) => (typeof v === "string" ? tr(v) : Array.isArray(v) ? v.map(trDeep) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trDeep(x)])) : v);
 export async function sharePdf(filename, doc) {
+  if (isEn) { doc = trDeep(doc); filename = filename.replace(/^Projektbericht_/, "Project_report_"); }
   const file = new File([buildPdf(doc)], filename, { type: "application/pdf" });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: doc.title }); return "shared"; }

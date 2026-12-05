@@ -13,9 +13,10 @@ Keine Datenübertragung: Verlauf, Projekte und Einstellungen bleiben lokal im Br
 
 Ausführliche Anleitung in der App unter **„App installieren“**.
 
-## Funktionen (v1.10.1)
+## Funktionen (v1.11.0)
 
 **Rechnen**
+- **Sprache Deutsch/Englisch** (Einstellungen → Sprache / Language): stellt die ganze App inklusive Schulrechner, Hinweisen und PDF-Export auf Englisch um; im Englischen mit Dezimalpunkt
 - **Startansicht wählbar** (Einstellungen: Liste, Rechner oder zuletzt verwendet); die Rechner-Ansicht passt sich der Bildschirmhöhe an – kein Scrollen
 - **Startseite mit Umschalter „Liste | Rechner“:** Im Rechner-Modus zeigt die App nur das Rechnergehäuse (ohne Seitentitel, Schriftzug „R. U. Sirius?“ auf dem Gehäuse)
 - **Rechner-Modi im Display wie bei einem Schulrechner** (MENU, Auswahl per Zifferntaste 1–9, danach Buchstaben A, B … über ALPHA bzw. Tastatur; alle Modi ohne Scrollen sichtbar, auch auf kleinen iPhones): keine Eingabefelder, sondern LCD-Bildschirme mit

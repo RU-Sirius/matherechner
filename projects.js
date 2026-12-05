@@ -2,6 +2,7 @@
 // Alles bleibt lokal im Browser (localStorage); nichts wird übertragen.
 import { h, section, resultRow, msgRow, currentState, setPreset, LEGAL } from "./ui.js";
 import { sharePdf, safeFilename } from "./pdf.js";
+import { locale } from "./i18n.js";
 
 // Eigener Namensraum: Mehrere Apps unter derselben Domain teilen sich sonst den Speicher.
 const NS = "mx:";
@@ -53,7 +54,7 @@ function snapshot(root) {
   return out;
 }
 
-const fmtDate = (iso) => new Date(iso).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" });
+const fmtDate = (iso) => new Date(iso).toLocaleString(locale(), { dateStyle: "medium", timeStyle: "short" });
 
 // Leiste unter jedem Rechner: speichern und drucken.
 export function saveBar(routeKey, title, root) {

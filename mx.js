@@ -1,5 +1,6 @@
 // Rechenlogik RootX. Baut auf math.js (Apache-2.0) auf.
 import { math } from "./mathlib.js";
+import { locale } from "./i18n.js";
 export { math };
 
 const fail = (m = "range") => { throw new Error(m); };
@@ -18,7 +19,7 @@ export function parse(text) {
     return Number.isFinite(n) ? n : null;
   } catch { return null; }
 }
-export const fmt = (v, d = 10) => (Number.isFinite(v) ? v.toLocaleString("de-DE", { maximumFractionDigits: d }) : String(v));
+export const fmt = (v, d = 10) => (Number.isFinite(v) ? v.toLocaleString(locale(), { maximumFractionDigits: d }) : String(v));
 // Kompakte Zahl für Ergebnisse (max. 12 signifikante Stellen, Punkt als Dezimaltrenner wie in der Eingabe).
 export function num(v, digits = 12) {
   if (typeof v === "number") {

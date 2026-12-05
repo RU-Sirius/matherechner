@@ -8,6 +8,7 @@ import { createExtras } from "./extras.js";
 const X = createExtras("mathe");
 import { favorites, saveBar, projectsView, reportView, saves } from "./projects.js";
 import { installView } from "./install.js";
+import { lang, setLang, startTranslation } from "./i18n.js";
 import { svgIcon } from "./icons.js";
 
 const view = document.getElementById("view");
@@ -97,6 +98,7 @@ const SEARCH_EXTRA = { calc: "taschenrechner schulrechner casio", poly: "nullste
 function settingsView() {
   const sv = localStorage.getItem(START_KEY) || "last";
   return [
+    ...section("Sprache / Language", [segmented([["de", "Deutsch"], ["en", "English"]], lang, (v) => { if (v !== lang) setLang(v); })]),
     ...section("Eingabe", [segmented([["num", "Ziffernblock"], ["full", "Volle Tastatur"]], keyboardMode(), (v) => { setKeyboardMode(v); route(); })],
       "Tastatur für Zahlenfelder auf iPhone und iPad. Der Ziffernblock hat kein Minuszeichen und keine Buchstaben – für negative Werte, Präfixe (z. B. 4,7k) oder Ausdrücke (2pi, 1/3) die volle Tastatur wählen. Formel- und Textfelder nutzen immer die volle Tastatur."),
     ...section("Startansicht", [segmented([["list", "Liste"], ["calc", "Rechner"], ["last", "Zuletzt"]], sv, (v) => { localStorage.setItem(START_KEY, v); if (v !== "last") localStorage.setItem(HOME_KEY, v); route(); })],
@@ -106,7 +108,7 @@ function settingsView() {
     ...X.appsSection(),
     ...section("Verwendete Software", [h("div", { class: "row" }, h("span", { class: "hint" },
       "math.js – Copyright Jos de Jong, Apache License 2.0 (siehe vendor/LICENSE-mathjs.txt im Repository).")) ]),
-    ...section("", [resultRow("Version", "1.10.1 (Web)"), resultRow("Entwickelt von", "R. U. Sirius?"), resultRow("Lizenz", "MIT")]),
+    ...section("", [resultRow("Version", "1.11.0 (Web)"), resultRow("Entwickelt von", "R. U. Sirius?"), resultRow("Lizenz", "MIT")]),
   ];
 }
 
@@ -141,6 +143,7 @@ function route() {
   }
   window.scrollTo(0, 0);
 }
+startTranslation();
 window.addEventListener("hashchange", route);
 route();
 

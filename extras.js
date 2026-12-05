@@ -1,6 +1,7 @@
 // Gemeinsame Zusatzfunktionen (in allen drei Apps gleich): Suche, „Zuletzt verwendet“, Datensicherung, weitere Apps.
 // Alles bleibt lokal im Browser; Export/Import arbeitet nur mit einer Datei auf dem Gerät.
 import { h, section } from "./ui.js";
+import { locale, tr } from "./i18n.js";
 
 // Alle Apps liegen unter derselben Domain und teilen sich den localStorage → Namensräume.
 const NAMESPACES = { elektro: "", mechanik: "mr:", mathe: "mx:" };
@@ -30,7 +31,7 @@ export function createExtras(app) {
   // tools: { key: [Listenname, Kurztitel, …] }, groups: [[Gruppe, [keys]]], nav(key) → Zeile, extra: { key: "Suchbegriffe" }
   function withSearch(nodes, { tools, groups, nav, extra = {} }) {
     const groupOf = Object.fromEntries(groups.flatMap(([g, keys]) => keys.map((k) => [k, g])));
-    const index = Object.keys(tools).filter((k) => groupOf[k]).map((k) => [k, fold(`${tools[k][0]} ${tools[k][1]} ${groupOf[k]} ${extra[k] ?? ""} ${k}`)]);
+    const index = Object.keys(tools).filter((k) => groupOf[k]).map((k) => [k, fold(`${tools[k][0]} ${tools[k][1]} ${tr(tools[k][0])} ${tr(tools[k][1])} ${groupOf[k]} ${tr(groupOf[k])} ${extra[k] ?? ""} ${k}`)]);
     const list = h("div", {}, ...nodes), results = h("div", { hidden: "" });
     const input = h("input", { type: "search", class: "search-input", placeholder: "Rechner suchen …", "aria-label": "Rechner suchen", autocomplete: "off", enterkeyhint: "search" });
     const run = () => {
@@ -68,7 +69,7 @@ export function createExtras(app) {
       if (obj?.format !== "ru-sirius-backup" || typeof obj.data !== "object") return alert("Die Datei ist keine gültige Sicherung.");
       if (obj.app !== app) return alert(`Diese Sicherung stammt aus dem ${obj.appName ?? "einer anderen App"} und kann hier nicht eingespielt werden.`);
       const keys = Object.keys(obj.data).filter(own);
-      if (!confirm(`Sicherung vom ${new Date(obj.created).toLocaleString("de-DE")} einspielen?\n\nProjekte, Favoriten und Einstellungen dieser App werden durch den Stand der Sicherung ersetzt.`)) return;
+      if (!confirm(`Sicherung vom ${new Date(obj.created).toLocaleString(locale())} einspielen?\n\nProjekte, Favoriten und Einstellungen dieser App werden durch den Stand der Sicherung ersetzt.`)) return;
       for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (own(k)) localStorage.removeItem(k); }
       keys.forEach((k) => localStorage.setItem(k, String(obj.data[k])));
       alert(`${keys.length} Einträge wiederhergestellt.`);
