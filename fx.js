@@ -339,7 +339,18 @@ export function schoolCalc(menuItems = []) {
   function right() {
     if (mode !== "comp") return fieldOp("right");
     if (done) { done = false; cur = 0; return paint(); }
-    if (cur >= text.length) return paint();
+    // Am Ende eines mit ÷ eingegebenen Bruchs (wird als Bruch angezeigt, Marke im Nenner): ▶ verlässt den Bruch.
+    // Dazu a÷b in die Bruch-Vorlage (a)/(b) umwandeln; danach steht die Marke hinter dem Bruch.
+    if (cur >= text.length) {
+      const k = text.lastIndexOf("÷"); let lo = k > 0 ? operandStart(text, k) : null;
+      // Zähler ist wie in math.js die ganze Punktrechnungs-Kette davor: 2×6÷3 → (2×6)/(3)
+      while (lo > 0 && /[×÷]/.test(text[lo - 1])) { const p = operandStart(text, lo - 1); if (p === null) break; lo = p; }
+      if (k > 0 && lo !== null && operandStart(text, text.length) === k + 1) {
+        const strip = (x) => (x.startsWith("(") && operandStart(x, x.length) === 0 ? x.slice(1, -1) : x); // nur eine einzige Klammer um alles
+        text = `${text.slice(0, lo)}(${strip(text.slice(lo, k))})/(${strip(text.slice(k + 1))})`; cur = text.length; hIdx = null;
+      }
+      return paint();
+    }
     if (text.startsWith(")/(", cur)) cur += 3;
     else if (text[cur] === ",") cur += 1;
     else { cur++; while (cur < text.length && ident.test(text[cur - 1]) && ident.test(text[cur])) cur++; if (text[cur] === "(" && ident.test(text[cur - 1])) cur++; }

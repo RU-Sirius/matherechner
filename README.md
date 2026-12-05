@@ -13,7 +13,7 @@ Keine Datenübertragung: Verlauf, Projekte und Einstellungen bleiben lokal im Br
 
 Ausführliche Anleitung in der App unter **„App installieren“**.
 
-## Funktionen (v1.11.3)
+## Funktionen (v1.11.4)
 
 **Rechnen**
 - **Sprache Deutsch/Englisch** (Einstellungen → Sprache / Language): stellt die ganze App inklusive Schulrechner, Hinweisen und PDF-Export auf Englisch um; im Englischen mit Dezimalpunkt
