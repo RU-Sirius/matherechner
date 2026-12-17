@@ -3,6 +3,7 @@
 import { h, section, resultRow, msgRow, currentState, setPreset, LEGAL } from "./ui.js";
 import { sharePdf, safeFilename } from "./pdf.js";
 import { locale } from "./i18n.js";
+import { isNative } from "./native.js";
 
 // Eigener Namensraum: Mehrere Apps unter derselben Domain teilen sich sonst den Speicher.
 const NS = "mx:";
@@ -75,7 +76,7 @@ export function saveBar(routeKey, title, root) {
         sharePdf(`${safeFilename(title)}.pdf`, { title, subtitle: `RootX · ${date}`,
           blocks: snapshot(root).map((g) => ({ heading: g.title, rows: g.rows })), footer: `Built by R. U. Sirius? · ${LEGAL}` });
       } }, "PDF teilen / sichern"),
-    ), h("div", { class: "btnrow" }, h("button", { class: "btn", style: "flex:1;opacity:.8", onclick: () => window.print() }, "Drucken"))],
+    ), isNative ? null : h("div", { class: "btnrow" }, h("button", { class: "btn", style: "flex:1;opacity:.8", onclick: () => window.print() }, "Drucken"))],
     "„PDF teilen / sichern“ öffnet auf dem iPhone das Teilen-Menü (z. B. „In Dateien sichern“, Mail, Drucken). Am Computer wird die Datei heruntergeladen."));
 }
 
@@ -107,7 +108,7 @@ export function reportView(project) {
         subtitle: `RootX · ${entries.length} Berechnung(en) · erstellt ${fmtDate(new Date().toISOString())}`,
         blocks: entries.flatMap((e) => [{ big: e.name, text: `${e.title} · ${fmtDate(e.date)}` }, ...e.data.map((g) => ({ heading: g.title, rows: g.rows }))]),
         footer: `Built by R. U. Sirius? · ${LEGAL}` }) }, "Bericht als PDF"),
-      h("button", { class: "btn", style: "opacity:.8", onclick: () => window.print() }, "Drucken"))])),
+      isNative ? null : h("button", { class: "btn", style: "opacity:.8", onclick: () => window.print() }, "Drucken"))])),
     ...entries.flatMap((e) => [
       h("div", { class: "report-head" }, h("h2", { style: "font-size:18px" }, e.name), h("div", { class: "report-meta" }, `${e.title} · ${fmtDate(e.date)}`)),
       ...e.data.flatMap((g) => section(g.title, g.rows.map(([a, b]) => resultRow(a, b)))),

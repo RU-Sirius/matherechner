@@ -1,5 +1,6 @@
 // Minimaler PDF-Erzeuger (PDF 1.4, A4, Standardschrift Helvetica, WinAnsi-Kodierung).
 import { tr, isEn } from "./i18n.js";
+import { isNative, nativeShareFile } from "./native.js";
 // Keine externen Bibliotheken – funktioniert offline. Zeichen außerhalb von Windows-1252
 // (z. B. Ω, φ, ≤) werden durch lesbare Ersatztexte ersetzt.
 
@@ -163,6 +164,7 @@ const trDeep = (v) => (typeof v === "string" ? tr(v) : Array.isArray(v) ? v.map(
 export async function sharePdf(filename, doc) {
   if (isEn) { doc = trDeep(doc); filename = filename.replace(/^Projektbericht_/, "Project_report_"); }
   const file = new File([buildPdf(doc)], filename, { type: "application/pdf" });
+  if (isNative) return nativeShareFile(file);
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
     try { await navigator.share({ files: [file], title: doc.title }); return "shared"; }
     catch (e) { if (e.name === "AbortError") return "aborted"; }

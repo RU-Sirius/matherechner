@@ -10,6 +10,7 @@ import { favorites, saveBar, projectsView, reportView, saves } from "./projects.
 import { installView } from "./install.js";
 import { lang, setLang, startTranslation } from "./i18n.js";
 import { svgIcon } from "./icons.js";
+import { isNative } from "./native.js";
 
 const view = document.getElementById("view");
 const header = document.querySelector("header");
@@ -83,7 +84,7 @@ function homeList() {
     ...(rec.length ? section("Zuletzt verwendet", rec.map(nav)) : []),
     ...section("", [navRow("projects", `Projekte & gespeicherte Berechnungen${nSaved ? ` (${nSaved})` : ""}`, N, svgIcon("projects"))]),
     ...GROUPS.flatMap(([title, keys]) => section(title, keys.map(nav))),
-    ...section("", [navRow("install", "App installieren (iPhone, iPad, Mac)", N, svgIcon("install")), navRow("settings", "Einstellungen & Lizenzen", N, svgIcon("settings"))]),
+    ...section("", [isNative ? null : navRow("install", "App installieren (iPhone, iPad, Mac)", N, svgIcon("install")), navRow("settings", "Einstellungen & Lizenzen", N, svgIcon("settings"))]),
     h("div", { class: "credit" }, "Built by R. U. Sirius?"),
   ], { tools: TOOLS, groups: GROUPS, nav, extra: SEARCH_EXTRA });
 }
@@ -108,7 +109,7 @@ function settingsView() {
     ...X.appsSection(),
     ...section("Verwendete Software", [h("div", { class: "row" }, h("span", { class: "hint" },
       "math.js – Copyright Jos de Jong, Apache License 2.0 (siehe vendor/LICENSE-mathjs.txt im Repository).")) ]),
-    ...section("", [resultRow("Version", "1.11.6 (Web)"), resultRow("Entwickelt von", "R. U. Sirius?"), resultRow("Lizenz", "MIT")]),
+    ...section("", [resultRow("Version", isNative ? "1.11.7 (iOS)" : "1.11.7 (Web)"), resultRow("Entwickelt von", "R. U. Sirius?"), resultRow("Lizenz", "MIT")]),
   ];
 }
 

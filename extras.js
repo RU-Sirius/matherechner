@@ -2,6 +2,7 @@
 // Alles bleibt lokal im Browser; Export/Import arbeitet nur mit einer Datei auf dem Gerät.
 import { h, section } from "./ui.js";
 import { locale, tr } from "./i18n.js";
+import { isNative, nativeShareFile } from "./native.js";
 
 // Alle Apps liegen unter derselben Domain und teilen sich den localStorage → Namensräume.
 const NAMESPACES = { elektro: "", mechanik: "mr:", mathe: "mx:" };
@@ -56,7 +57,8 @@ export function createExtras(app) {
     const file = new File([json], name, { type: "application/json" });
     // wie bei der PDF-Ausgabe: Teilen-Menü, wo möglich (iPhone/iPad), sonst Download
     const download = () => { const url = URL.createObjectURL(file), a = h("a", { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000); };
-    if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file], title: name }).catch((e) => { if (e.name !== "AbortError") download(); });
+    if (isNative) nativeShareFile(file).catch((e) => alert(`Export fehlgeschlagen: ${e?.message ?? e}`));
+    else if (navigator.canShare?.({ files: [file] })) navigator.share({ files: [file], title: name }).catch((e) => { if (e.name !== "AbortError") download(); });
     else download();
     return Object.keys(data).length;
   }
