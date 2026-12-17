@@ -37,7 +37,8 @@ const D = {
   "Einstellungen & Lizenzen": "Settings & licences", "Eingabe": "Input", "Ziffernblock": "Number pad", "Volle Tastatur": "Full keyboard",
   "Tastatur für Zahlenfelder auf iPhone und iPad. Der Ziffernblock hat kein Minuszeichen und keine Buchstaben – für negative Werte, Präfixe (z. B. 4,7k) oder Ausdrücke (2pi, 1/3) die volle Tastatur wählen. Formel- und Textfelder nutzen immer die volle Tastatur.":
     "Keyboard for number fields on iPhone and iPad. The number pad has no minus sign and no letters – choose the full keyboard for negative values, prefixes (e.g. 4.7k) or expressions (2pi, 1/3). Formula and text fields always use the full keyboard.",
-  "Startansicht": "Start view", "Zuletzt": "Last used",
+  "Startansicht": "Start view", "Erscheinungsbild": "Appearance", "Hell": "Light", "Dunkel": "Dark",
+  "„System“ folgt der Einstellung des Geräts (z. B. abends automatisch dunkel).": "“System” follows the device setting (e.g. dark automatically in the evening).", "Zuletzt": "Last used",
   "Legt fest, womit die App startet: Funktionsliste, Rechner-Ansicht oder die zuletzt verwendete Ansicht. Umschalten geht jederzeit oben auf der Startseite.":
     "Sets what the app opens with: the function list, the calculator or the view you used last. You can switch at any time at the top of the start page.",
   "Sprache / Language": "Language / Sprache", "Haftungshinweis": "Disclaimer", "Verwendete Software": "Software used",

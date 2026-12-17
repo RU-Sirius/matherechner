@@ -617,7 +617,7 @@ export function schoolCalc(menuItems = []) {
       lab === "∫▢" ? [span("int-glyph", "∫"), "▢"] : lab)));
   const numKeys = NUM.map(([lab, fn, cls = "", slab, sfn, avar]) => h("div", { class: `fxk ${cls}` },
     h("div", { class: "fxk-lbl" }, span("lbl-s", slab ?? ""), alphaLabel(avar)),
-    h("button", { class: "fxb fxb-num", onclick: (e) => { e.preventDefault(); if (mode === "menu" && /^[1-9]$/.test(lab)) return pickTile(Number(lab)); if (alpha && avar) return onAlpha(avar); press(fn, sfn)(e); } }, lab)));
+    h("button", { class: lab === "×10^x" || lab === "Ans" ? "fxb fxb-num fxb-long" : "fxb fxb-num", onclick: (e) => { e.preventDefault(); if (mode === "menu" && /^[1-9]$/.test(lab)) return pickTile(Number(lab)); if (alpha && avar) return onAlpha(avar); press(fn, sfn)(e); } }, lab)));
 
   // Physische Tastatur (Computer)
   const onKey = (e) => {
@@ -642,14 +642,21 @@ export function schoolCalc(menuItems = []) {
     h("div", { class: "fx-fn" }, ...fnKeys),
     h("div", { class: "fx-num" }, ...numKeys));
   // Gehäuse an die verfügbare Bildschirmhöhe anpassen – kein Scrollen nötig. Tasten und Schrift skalieren per CSS mit.
+  // Kopfzeile (safe-area kommt in der iOS-App erst später) und der Liste/Rechner-Umschalter über dem Gehäuse
+  // können nach dem ersten Einpassen noch wachsen – dann rutscht das Gehäuse nach unten. Deshalb bei jeder
+  // Größenänderung von Kopfzeile und Inhalt neu einpassen (stabil: die zweite Messung ändert nichts mehr).
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => fit()) : null;
+  let shown = false;
   const fit = () => {
-    if (!fxEl.isConnected) { window.removeEventListener("resize", fit); window.visualViewport?.removeEventListener("resize", fit); return; }
+    if (!fxEl.isConnected) { if (shown) { window.removeEventListener("resize", fit); window.visualViewport?.removeEventListener("resize", fit); ro?.disconnect(); } return; }
+    shown = true;
     const top = fxEl.getBoundingClientRect().top + window.scrollY;
     const avail = (window.visualViewport?.height ?? window.innerHeight) - top - 6;
     fxEl.style.height = `${Math.max(430, Math.min(avail, 900))}px`;
     fxEl.style.setProperty("--fxh", `${Math.max(430, Math.min(avail, 900))}px`);
   };
   requestAnimationFrame(() => requestAnimationFrame(fit));
+  for (const el of [document.querySelector("header"), document.querySelector("main")]) if (el) ro?.observe(el, { box: "border-box" });
   window.addEventListener("resize", fit); window.visualViewport?.addEventListener("resize", fit);
   return fxEl;
 }
